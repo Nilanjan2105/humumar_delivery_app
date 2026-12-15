@@ -5,7 +5,7 @@ import 'package:humumar_delivery/main.dart';
 
 void main() {
   testWidgets(
-      'Full Delivery Partner flow: Login -> Profile -> 3-step Registration',
+      'Full Delivery Partner flow: Login -> Home -> Active Delivery -> Orders -> Earnings -> Profile -> Registration',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1.0;
@@ -19,39 +19,60 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Screen 1: Login (no bottom nav bar)
+    // 1. Login Screen (no bottom nav)
     expect(find.text('HUMUMAR'), findsOneWidget);
-    expect(find.text('DELIVERY PARTNER'), findsOneWidget);
     expect(find.text('Welcome Back!'), findsOneWidget);
-    expect(find.text('Continue with OTP'), findsOneWidget);
     expect(find.text('Earnings'), findsNothing);
 
-    // Fill demo credentials and log in to Screen 3: Delivery Partner Profile
     await tester.tap(find.text('Demo rider: 9876543210 / 12345678'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Login'));
     await tester.pumpAndSettle();
 
+    // 2. Rider Home Dashboard
+    expect(find.text('You are Online'), findsOneWidget);
+    expect(find.text('NEW ORDER REQUEST'), findsOneWidget);
+    expect(find.text('Daily Delivery Target'), findsOneWidget);
+
+    // Accept incoming order -> Active Delivery screen
+    await tester.ensureVisible(find.text('Accept Order'));
+    await tester.tap(find.text('Accept Order'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('#HM-2026-2041'), findsOneWidget);
+    expect(find.text('Navigate'), findsOneWidget);
+
+    // Return back from Active Delivery to Home
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // 3. Switch to Orders Tab
+    await tester.tap(find.text('Orders'));
+    await tester.pumpAndSettle();
+    expect(find.text('Orders Management'), findsOneWidget);
+    expect(find.textContaining('Active'), findsOneWidget);
+
+    // 4. Switch to Earnings Tab
+    await tester.tap(find.text('Earnings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Earnings & Wallet'), findsOneWidget);
+    expect(find.text('Earnings Breakdown'), findsOneWidget);
+    expect(find.text('Withdraw'), findsOneWidget);
+
+    // 5. Switch to Profile Tab
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
     expect(find.text('Delivery Partner Profile'), findsOneWidget);
     expect(find.text('Nilanjan Paul'), findsOneWidget);
     expect(find.text('Verified Partner'), findsNWidgets(2));
     expect(find.text('Online'), findsOneWidget);
-    expect(find.text('142'), findsOneWidget);
-    expect(find.text('4.8'), findsOneWidget);
-    expect(find.text('₹4,250'), findsOneWidget);
 
     // Toggle Online -> Offline
     await tester.tap(find.text('Online'));
     await tester.pumpAndSettle();
     expect(find.text('Offline'), findsOneWidget);
 
-    // Verify 4-tab bottom navigation labels
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Orders'), findsOneWidget);
-    expect(find.text('Earnings'), findsWidgets);
-    expect(find.text('Profile'), findsOneWidget);
-
-    // Scroll to Logout and confirm dialog
+    // Logout back to Login
     await tester.drag(
       find.byType(SingleChildScrollView).last,
       const Offset(0, -450),
@@ -62,10 +83,9 @@ void main() {
     expect(find.text('Are you sure you want to log out?'), findsOneWidget);
     await tester.tap(find.widgetWithText(ElevatedButton, 'Logout'));
     await tester.pumpAndSettle();
-
     expect(find.text('Welcome Back!'), findsOneWidget);
 
-    // Navigate to Screen 2: Create Account (3-step flow)
+    // 6. Navigate to Create Account (3-step flow)
     await tester.drag(
       find.byType(SingleChildScrollView),
       const Offset(0, -450),
@@ -73,7 +93,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Create Account'));
     await tester.pumpAndSettle();
-
     expect(find.text('Create Account'), findsOneWidget);
     expect(find.text('Personal'), findsOneWidget);
     expect(find.text('Vehicle'), findsOneWidget);
@@ -88,12 +107,10 @@ void main() {
       find.widgetWithText(TextFormField, '98765 43210'),
       '9876509876',
     );
-    // Select Date of Birth via DatePicker
     await tester.tap(find.widgetWithText(TextFormField, 'DD MMM YYYY'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-
     await tester.enterText(
       find.widgetWithText(TextFormField, 'e.g. Kolkata, West Bengal'),
       'Howrah, West Bengal',

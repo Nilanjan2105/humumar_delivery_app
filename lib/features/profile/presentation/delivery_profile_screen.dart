@@ -12,6 +12,7 @@ import '../../../shared/widgets/settings_menu_item.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../../delivery/domain/delivery_models.dart';
 import '../../delivery/presentation/providers/delivery_provider.dart';
+import '../../notifications/presentation/providers/notifications_provider.dart';
 
 class DeliveryProfileScreen extends ConsumerWidget {
   const DeliveryProfileScreen({super.key});
@@ -20,6 +21,8 @@ class DeliveryProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(deliveryPartnerProvider);
     final notifier = ref.read(deliveryPartnerProvider.notifier);
+    final unreadCount =
+        ref.watch(notificationsAndSupportProvider).unreadCount;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -27,10 +30,10 @@ class DeliveryProfileScreen extends ConsumerWidget {
         children: [
           // Crimson Top Header Bar
           _ProfileHeaderBar(
-            unreadCount: state.unreadNotifications,
+            unreadCount: unreadCount,
             onNotificationTap: () {
               notifier.clearNotifications();
-              _showNotificationsSheet(context, state);
+              context.push('/notifications');
             },
             onSettingsTap: () =>
                 _showAccountSettingsSheet(context, ref, state),
@@ -141,8 +144,8 @@ class DeliveryProfileScreen extends ConsumerWidget {
                       SettingsMenuItem(
                         icon: Icons.help_outline_rounded,
                         title: 'Help & Support',
-                        subtitle: 'Rider support, FAQs, report issue & about',
-                        onTap: () => _showHelpSupportSheet(context),
+                        subtitle: 'SOS, rider support, tickets & FAQs',
+                        onTap: () => context.push('/support'),
                       ),
                     ],
                   ),
@@ -197,49 +200,6 @@ class DeliveryProfileScreen extends ConsumerWidget {
             child: const Text('Logout'),
           ),
         ],
-      ),
-    );
-  }
-
-  void _showNotificationsSheet(
-    BuildContext context,
-    DeliveryPartnerState state,
-  ) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.surfaceContainerLowest,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Partner Notifications',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-            ),
-            const SizedBox(height: 14),
-            _AlertTile(
-              icon: Icons.verified_rounded,
-              iconColor: AppColors.emeraldGreen,
-              title: 'Weekly Payout Settled',
-              subtitle: state.bankDetails.lastPayoutLabel,
-            ),
-            const SizedBox(height: 10),
-            const _AlertTile(
-              icon: Icons.description_outlined,
-              iconColor: AppColors.amberText,
-              title: 'RC Document Under Review',
-              subtitle:
-                  'Vehicle RC copy is currently being reviewed by operations.',
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -785,75 +745,6 @@ class DeliveryProfileScreen extends ConsumerWidget {
       ),
     );
   }
-
-  void _showHelpSupportSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.surfaceContainerLowest,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Help & Support',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-            ),
-            const SizedBox(height: 12),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const CircleAvatar(
-                backgroundColor: AppColors.primaryFixed,
-                child: Icon(Icons.support_agent_rounded, color: AppColors.primary),
-              ),
-              title: const Text('Contact Rider Support'),
-              subtitle: const Text('24x7 Helpline: +91 1800 120 8899'),
-              onTap: () => Navigator.of(ctx).pop(),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const CircleAvatar(
-                backgroundColor: AppColors.emeraldTint,
-                child: Icon(Icons.quiz_outlined, color: AppColors.emeraldGreen),
-              ),
-              title: const Text('FAQs & Payout Guide'),
-              subtitle: const Text('Delivery zones, incentives & surge rules'),
-              onTap: () => Navigator.of(ctx).pop(),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const CircleAvatar(
-                backgroundColor: AppColors.amberBg,
-                child: Icon(
-                  Icons.report_problem_outlined,
-                  color: AppColors.amberText,
-                ),
-              ),
-              title: const Text('Report a Problem'),
-              subtitle: const Text('Order issues, app bugs, or SOS assistance'),
-              onTap: () => Navigator.of(ctx).pop(),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const CircleAvatar(
-                backgroundColor: AppColors.surfaceContainerLow,
-                child: Icon(Icons.info_outline_rounded, color: AppColors.textPrimary),
-              ),
-              title: const Text('About Humumar'),
-              subtitle: const Text('Humumar Delivery Partner v1.0.0'),
-              onTap: () => Navigator.of(ctx).pop(),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _ProfileHeaderBar extends StatelessWidget {
@@ -944,55 +835,6 @@ class _ProfileHeaderBar extends StatelessWidget {
               Icons.settings_outlined,
               color: Colors.white,
               size: 23,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AlertTile extends StatelessWidget {
-  const _AlertTile({
-    required this.icon,
-    required this.iconColor,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
-        borderRadius: AppDimensions.roundedMd,
-        border: Border.all(color: AppColors.borderLight),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: iconColor, size: 22),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelLarge
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 2),
-                Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-              ],
             ),
           ),
         ],

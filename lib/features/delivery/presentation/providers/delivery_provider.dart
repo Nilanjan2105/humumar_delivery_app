@@ -119,6 +119,15 @@ class DeliveryPartnerNotifier extends StateNotifier<DeliveryPartnerState> {
     );
   }
 
+  void recordCompletedDelivery(double payout) {
+    state = state.copyWith(
+      stats: state.stats.copyWith(
+        deliveries: state.stats.deliveries + 1,
+        totalEarnings: state.stats.totalEarnings + payout.round(),
+      ),
+    );
+  }
+
   void saveRegistrationProgress(int stepIndex) {
     state = state.copyWith(savedRegistrationStep: stepIndex);
   }

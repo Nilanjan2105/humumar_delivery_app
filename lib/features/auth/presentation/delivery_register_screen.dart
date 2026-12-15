@@ -469,10 +469,10 @@ class _DeliveryRegisterScreenState
             ),
             const SizedBox(height: 10),
             SecondaryButton(
-              label: 'View Partner Profile',
+              label: 'Track Verification Status',
               onPressed: () {
                 Navigator.of(dialogCtx).pop();
-                context.go('/profile');
+                context.go('/verification-status');
               },
             ),
           ],

@@ -54,7 +54,7 @@ class _DeliveryLoginScreenState extends ConsumerState<DeliveryLoginScreen> {
         duration: Duration(seconds: 1),
       ),
     );
-    context.go('/profile');
+    context.go('/home');
   }
 
   void _showOtpRecoverySheet({required bool isForgotPassword}) {
@@ -158,7 +158,7 @@ class _DeliveryLoginScreenState extends ConsumerState<DeliveryLoginScreen> {
                               mobile: phoneCtrl.text.trim(),
                               rememberMe: _rememberMe,
                             );
-                        context.go('/profile');
+                        context.go('/home');
                       }
                     }
                   },
